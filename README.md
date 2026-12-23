@@ -7,8 +7,8 @@
 > What happens if you give an old graphing calculator a camera, Wi-Fi and a tiny second brain?
 > I wanted to find out.
 
-**This is a side experiment, built for fun and for learning.** It is not an exam tool, and
-please don't use it as one. It is a beta, so expect rough edges.
+**This is a side experiment, built for fun and for learning.** IT IS NOT AN EXAM TOOL, and
+please DON'T use it as one. It is a beta, so expect rough edges.
 
 The fun part was the squeeze: a 16-character screen, a slow link port and very little memory.
 This repository holds **only the modules I wrote** for it. They extend TI-84 AI firmware by
