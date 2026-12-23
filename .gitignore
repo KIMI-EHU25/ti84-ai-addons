@@ -1,0 +1,4 @@
+include/ota_secret.h
+include/course_notes.h
+notes/
+.DS_Store
