@@ -74,6 +74,33 @@ git clone https://github.com/KIMI-EHU25/ti84-ai-addons.git
 cd ti84-ai-addons && bash tests/host/run.sh
 ```
 
+## What's next
+
+*A plan, not built yet.*
+
+Today the board talks to the model API by itself and keeps the chat history in its own small
+memory. The next idea is to put a server of my own in the middle: the board connects to the
+network and sends the message to the server, and the server does the AI part.
+
+<p align="center"><img src="docs/images/server-plan.png" alt="Planned design: calculator, board, server, model, chat history and notes library" width="820"></p>
+
+**1. The server remembers, not the board.** The board can't hold a long conversation. The server
+stores it and sends the model the recent messages plus a short summary of older ones.
+
+**2. Load your own knowledge first.** Before chatting, you add material about a topic. The server
+picks the parts that match your question and gives them to the model as context, so answers can
+be more precise and closer to your field. The model can still be wrong, so check what matters.
+
+Nice side effects: the API key no longer lives on the board, and changing the model, the prompt
+or the notes needs no new firmware.
+
+Steps, one at a time:
+
+- [ ] A server that relays one question and returns the answer
+- [ ] A login token for each board, over HTTPS
+- [ ] Chat history on the server, with a delete button
+- [ ] A web page to add notes, and search over them
+
 ## Credits and open resources
 
 See [OPEN_RESOURCES.md](OPEN_RESOURCES.md).
