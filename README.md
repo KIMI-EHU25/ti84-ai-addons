@@ -17,7 +17,9 @@ repository. The tests run on your computer, no board needed.
 
 ## Mind map
 
-<p align="center"><img src="docs/images/mind-map.png" alt="Mind map of the add-ons: photos, screen text, updates, notes and tests" width="760"></p>
+<p align="center"><img src="docs/images/mind-map.png" alt="Mind map: what is built today and what is planned for the server" width="860"></p>
+
+<p align="center">Solid boxes are built. Dashed boxes are planned.</p>
 
 ## The big picture
 
@@ -79,26 +81,49 @@ cd ti84-ai-addons && bash tests/host/run.sh
 *A plan, not built yet.*
 
 Today the board talks to the model API by itself and keeps the chat history in its own small
-memory. The next idea is to put a server of my own in the middle: the board connects to the
-network and sends the message to the server, and the server does the AI part.
+memory. The next idea is to put a server of my own in the middle: the board sends the message to
+the server, and the server does the AI part.
 
-<p align="center"><img src="docs/images/server-plan.png" alt="Planned design: calculator, board, server, model, chat history and notes library" width="820"></p>
+<p align="center"><img src="docs/images/server-plan.png" alt="Planned design: calculator, board, server, model, chat log, memory file and notes" width="820"></p>
 
-**1. The server remembers, not the board.** The board can't hold a long conversation. The server
-stores it and sends the model the recent messages plus a short summary of older ones.
+### How it will remember
 
-**2. Load your own knowledge first.** Before chatting, you add material about a topic. The server
-picks the parts that match your question and gives them to the model as context, so answers can
-be more precise and closer to your field. The model can still be wrong, so check what matters.
+| Layer | What it is | Why |
+|---|---|---|
+| Full chat log | Every message, kept in a small SQLite database | Nothing is lost, and everything else can be rebuilt from it |
+| `memory.md` | A short summary you can read and edit: about you, the topic and its notation, what was decided, open questions | Carries the long story in little space |
+| Recent turns | The latest messages, word for word | Details stay exact |
+
+When a question points back to something old, the server searches the log (SQLite full-text
+search) and adds only the matching parts.
+
+<p align="center"><img src="docs/images/memory-flow.png" alt="How one question is answered and when the memory file is updated" width="460"></p>
+
+- **Start simple.** The model accepts very long input and repeated text is cheap, so the first
+  version just sends the whole history.
+- **Summarise only when it gets long.** A first guess is around 30,000 tokens, keeping the last
+  10 turns. To be tuned by measuring.
+- **Summarise after the answer is sent**, so nobody waits for it.
+- **Watch for drift.** A summary of a summary slowly loses details, so `memory.md` gets rebuilt
+  from the full log now and then.
+- **Stable parts go first.** DeepSeek automatically caches a request's repeated beginning.
+- **Photos** stay out of the history; the answer text is what gets remembered.
+
+### Your own knowledge
+
+Add material about a topic on a web page before chatting. Short notes go to the model in full.
+Long ones are searched, and only the parts that match your question are sent. That can make
+answers more precise, but the model can still be wrong, so check what matters.
 
 Nice side effects: the API key no longer lives on the board, and changing the model, the prompt
 or the notes needs no new firmware.
 
-Steps, one at a time:
+### Steps
 
 - [ ] A server that relays one question and returns the answer
 - [ ] A login token for each board, over HTTPS
-- [ ] Chat history on the server, with a delete button
+- [ ] Chat log with a delete button
+- [ ] `memory.md` and summarising
 - [ ] A web page to add notes, and search over them
 
 ## Credits and open resources

@@ -30,3 +30,12 @@ Only the modules that are entirely my own files are published here.
 
 These projects keep their own licences. No licence has been chosen for this repository, so
 default copyright applies.
+
+## Reading behind the memory plan
+
+Used for the design in the README. None of their code is in this repository.
+
+- [DeepSeek context caching](https://api-docs.deepseek.com/guides/kv_cache): why stable text goes first.
+- [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents): summarising and note files.
+- [Recursively Summarizing Enables Long-Term Dialogue Memory](https://arxiv.org/abs/2308.15022): rolling summaries.
+- [SQLite FTS5](https://sqlite.org/fts5.html) (SQLite is public domain): searching old chats and notes.
