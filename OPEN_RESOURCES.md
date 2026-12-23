@@ -26,7 +26,7 @@ Only the modules that are entirely my own files are published here.
 | [ArduinoJson](https://github.com/bblanchon/ArduinoJson) 6 | MIT | JSON |
 | [PlatformIO](https://github.com/platformio/platformio-core) | Apache-2.0 | Build and flash |
 | [TI-Toolkit token tables](https://github.com/TI-Toolkit/tokens) | No licence file found | Reference for the token numbers in `ti_text.h` |
-| [Mermaid](https://github.com/mermaid-js/mermaid) | MIT | Diagrams, rendered by GitHub |
+| [Mermaid](https://github.com/mermaid-js/mermaid) | MIT | Drawing the diagram images in `docs/images` |
 
 These projects keep their own licences. No licence has been chosen for this repository, so
 default copyright applies.

@@ -4,95 +4,39 @@
 ![ESP32-S3](https://img.shields.io/badge/ESP32--S3-XIAO%20Sense-E7352C?logo=espressif&logoColor=white)
 ![TI-84 Plus](https://img.shields.io/badge/TI--84-Plus-333333)
 
-> A graphing calculator has a 16-character-wide screen, a slow link port and no idea what a
-> photo is. These modules help a small ESP32 board inside it handle **many photos**, **real
-> math symbols** and **safe wireless updates**.
+> What happens if you give an old graphing calculator a camera, Wi-Fi and a tiny second brain?
+> I wanted to find out.
 
-This repository holds **only the modules I wrote**. They extend TI-84 AI firmware by
-**Ivan Grebe**, which is not included here, so this repository does not build a complete
-firmware image on its own. The host tests run as they are.
+**This is a side experiment, built for fun and for learning.** It is not an exam tool, and
+please don't use it as one. It is a beta, so expect rough edges.
+
+The fun part was the squeeze: a 16-character screen, a slow link port and very little memory.
+This repository holds **only the modules I wrote** for it. They extend TI-84 AI firmware by
+**Ivan Grebe**, which is not included here, so you can't flash a complete calculator from this
+repository. The tests run on your computer, no board needed.
 
 ## Mind map
 
-```mermaid
-mindmap
-  root((TI-84 AI<br/>Add-ons))
-    Photos
-      Up to 20 per request
-      Kept in PSRAM
-      Streamed base64
-    Screen text
-      Calculator tokens
-      Greek and math symbols
-      16 column wrapping
-    Updates
-      Over the air
-      Trial period
-      Automatic rollback
-    Notes
-      Text files in
-      C header out
-      Size limits
-    Tests
-      Run on a computer
-      No board needed
-```
+<p align="center"><img src="docs/images/mind-map.png" alt="Mind map of the add-ons: photos, screen text, updates, notes and tests" width="760"></p>
 
 ## The big picture
 
-```mermaid
-flowchart LR
-    CALC["TI-84 Plus"] <-->|"link port"| ESP["ESP32-S3 board<br/>and camera"]
-    ESP <-->|"Wi-Fi, HTTPS"| API["Language model API"]
-    PC["Computer"] -->|"firmware.bin over Wi-Fi"| ESP
-    NOTES["notes/*.txt, *.md"] -->|"build_notes.py"| ESP
-```
+<p align="center"><img src="docs/images/big-picture.png" alt="Calculator, ESP32-S3 board, computer and model API" width="820"></p>
 
 ## Many photos, one request
 
 Twenty JPEGs turned into one JSON string would not fit comfortably in memory. So the body is
 never built. It is produced piece by piece while it uploads.
 
-```mermaid
-flowchart TD
-    A["Camera frame"] --> B{"Room in PSRAM,<br/>with 1 MB to spare?"}
-    B -- no --> C["Report the failure,<br/>keep earlier photos"]
-    B -- yes --> D["PhotoBatch keeps<br/>a copy of the JPEG"]
-    D --> E["BatchBody computes<br/>the exact body size"]
-    E --> F["read(): JSON head"]
-    F --> G["for each photo: prefix,<br/>base64 on the fly, suffix"]
-    G --> H["JSON tail"]
-```
+<p align="center"><img src="docs/images/photo-memory.png" alt="How a photo is stored and streamed" width="420"></p>
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant U as HTTP upload
-    participant B as BatchBody
-    participant P as PhotoBatch
-    U->>B: totalSize()
-    B->>P: size of each photo
-    loop until read() returns 0
-        U->>B: read(buffer, max)
-        B->>P: data(i)
-        B-->>U: next bytes
-    end
-    Note over U,B: a retry calls rewind() and reads again
-```
+<p align="center"><img src="docs/images/photo-upload.png" alt="Sequence of a streamed upload" width="620"></p>
 
 ## Real math on a 16-column screen
 
 The calculator draws its own symbols when it receives its own **tokens**, not ASCII.
 
-```mermaid
-flowchart LR
-    T["Answer text<br/>ASCII or UTF-8"] --> K["tiTokenize"]
-    K --> S["sqrt, pi, Greek letters,<br/>inequalities, squares"]
-    K --> L["upper and lower case<br/>letters"]
-    S --> W["tiWrap"]
-    L --> W
-    W --> R["Lines of exactly 16 tokens,<br/>at most 16 columns"]
-```
+<p align="center"><img src="docs/images/screen-text.png" alt="Text to calculator tokens" width="860"></p>
 
 One token is not always one column (`sqrt(` is one token but two columns), so wrapping counts
 both.
@@ -102,14 +46,7 @@ both.
 Once the board is inside the case, its USB port is out of reach. A bad wireless update must
 not be permanent.
 
-```mermaid
-stateDiagram-v2
-    [*] --> OnTrial: new firmware boots
-    OnTrial --> Confirmed: 30 s running and reachable
-    OnTrial --> Previous: restart before confirming
-    Confirmed --> [*]
-    Previous --> [*]: old firmware is back
-```
+<p align="center"><img src="docs/images/rollback.png" alt="Firmware trial and rollback" width="440"></p>
 
 "Reachable" means the update page can be opened or the calculator has connected.
 
@@ -141,10 +78,10 @@ cd ti84-ai-addons && bash tests/host/run.sh
 
 See [OPEN_RESOURCES.md](OPEN_RESOURCES.md).
 
-## Use it responsibly
+## Just an experiment
 
-This is a hardware and embedded-programming project. Do not use a modified calculator in an
-exam or any graded work where outside help is not allowed.
+Tinker with it, learn from it, break it. Keep it away from exams and any graded work where
+outside help isn't allowed.
 
 ## Author
 
