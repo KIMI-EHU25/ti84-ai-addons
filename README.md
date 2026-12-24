@@ -52,6 +52,73 @@ not be permanent.
 
 "Reachable" means the update page can be opened or the calculator has connected.
 
+### Did it actually work?
+
+The stock upload form answers "Update Success" as soon as the file has arrived. That does not
+tell you whether the new firmware starts, or stays. `src/update_page.h` replaces the form with
+a page (Chinese and English) that shows each step and turns green only when the board has come
+back with the new version on the other partition and the trial has passed. If something goes
+wrong, a red screen says what happened and what to do.
+
+It checks the file before sending it, so picking `bootloader.bin` by mistake is stopped. The
+upload itself is still the stock `HTTPUpdateServer`, and its plain form stays at
+`/update-basic` in case the page misbehaves.
+
+**Try it without a board** (only needs Python 3):
+
+```bash
+python3 tests/mock_board.py
+```
+
+Then open `http://127.0.0.1:8181/`, pick a firmware file (download `/sample.bin` from the same
+address), and switch outcomes with `/mock?scenario=rollback_boot` and the other names listed
+when the script starts.
+
+So far the page has been tested only against this mock board, **not on real hardware**.
+
+<details>
+<summary>What your firmware has to provide</summary>
+
+The page is only the front end. The board serves it and answers two JSON requests:
+
+```cpp
+// A marker the page searches for inside firmware.bin to read its version.
+static const char kBuildStamp[] = "TI84FW-BUILD[" __DATE__ " " __TIME__ "]";
+
+// Register this before updateServer.setup(): the first handler wins for GET /update.
+server.on("/update", HTTP_GET, []() {
+    if (!server.authenticate(OTA_USER, OTA_PASS)) {
+        return server.requestAuthentication(BASIC_AUTH, nullptr,
+                                            FPSTR(UpdatePage::LOGIN_FAILED_HTML));
+    }
+    server.send_P(200, "text/html", UpdatePage::HTML);
+});
+// Lets the page test the login before it sends the whole file.
+server.on("/update/check", HTTP_GET, []() {
+    if (!server.authenticate(OTA_USER, OTA_PASS)) return server.requestAuthentication();
+    sendStatus();
+});
+server.on("/status", HTTP_GET, []() { sendStatus(); });
+updateServer.setup(&server, "/update", OTA_USER, OTA_PASS);
+basicUpdateServer.setup(&server, "/update-basic", OTA_USER, OTA_PASS);
+```
+
+`sendStatus()` is yours to write. It returns:
+
+| Field | Meaning |
+|---|---|
+| `build` | The date and time inside `kBuildStamp` |
+| `partition` | Label of the running partition |
+| `boot_id` | Random number, new after every restart |
+| `uptime_ms` | `millis()` |
+| `trial` | `Rollback::isOnTrial()` |
+| `confirm_ms` | `Rollback::kConfirmAfterMs` |
+| `rolled_back` | An earlier update was rolled back |
+| `auto_connect` | The hotspot comes back by itself after a restart |
+| `max_size` | Size of the partition the update goes into |
+
+</details>
+
 ## Files
 
 | File | What it does |
@@ -60,9 +127,11 @@ not be permanent.
 | `src/batch_body.h` | Streams the request body with embedded base64 |
 | `src/ti_text.h` | Text to calculator tokens, plus line wrapping |
 | `src/rollback.h` | Confirms new firmware or lets the bootloader revert |
+| `src/update_page.h` | Wireless update page that reports real success or failure |
 | `tools/build_notes.py` | Turns your notes into a header file |
 | `include/ota_secret.example.h` | Template for passwords; the real file is ignored by git |
 | `tests/host/` | Tests that run on a normal computer |
+| `tests/mock_board.py` | A pretend board for trying the update page |
 
 ## Run the tests
 

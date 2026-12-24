@@ -11,7 +11,8 @@ What I added or changed in my copy of that firmware:
 - Multi-photo capture: up to 20 photos sent in one request.
 - A switch of the AI backend from OpenAI to DeepSeek, with conversation history kept on the device.
 - Calculator text tokens, so math symbols and lowercase letters display correctly.
-- Password-protected wireless updates with rollback.
+- Password-protected wireless updates with rollback, and a page that reports whether an update
+  really succeeded.
 - Optional lecture notes in the prompt.
 - A serial test mode, restart diagnostics and a watchdog reboot fix.
 

@@ -23,6 +23,8 @@ constexpr unsigned long kConfirmAfterMs = 30000;
 
 static bool onTrial = false;
 
+inline bool isOnTrial() { return onTrial; }
+
 inline void begin() {
     esp_ota_img_states_t state;
     onTrial = esp_ota_get_state_partition(esp_ota_get_running_partition(), &state) == ESP_OK &&
